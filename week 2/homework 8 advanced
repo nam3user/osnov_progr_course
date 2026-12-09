@@ -1,6 +1,6 @@
-# p8_task1.py — Домашняя работа 8, продвинутый уровень.
+# ============================================================
 # Задача 1. Инкрементальный агрегатор логов из файла.
-#
+# ============================================================
 # Файл лога содержит строки вида:
 #     "<timestamp> <user> <action>"
 # Нужно прочитать файл построчно, не загружая всё в память,
@@ -51,58 +51,8 @@ def logged_in_not_out(path: str) -> list[str]:
 
 
 # ============================================================
-# Assert-тесты
-# ============================================================
-
-if __name__ == "__main__":
-    import os
-    import tempfile
-
-    with tempfile.TemporaryDirectory() as tmp:
-        path = os.path.join(tmp, "app.log")
-        with open(path, "w", encoding="utf-8") as f:
-            f.write("10:00 alice login\n")
-            f.write("10:01 bob login\n")
-            f.write("10:02 alice upload\n")
-            f.write("10:03 alice login\n")
-            f.write("10:04 carol login\n")
-            f.write("10:05 bob logout\n")
-            f.write("10:06 carol upload\n")
-
-        assert user_line_counts(path) == {"alice": 3, "bob": 2, "carol": 2}
-
-        assert all_actions(path) == {"login", "upload", "logout"}
-
-        assert actions_by_user(path) == {
-            "alice": {"login", "upload"},
-            "bob": {"login", "logout"},
-            "carol": {"login", "upload"},
-        }
-
-        assert top_user_action(path) == ("alice", "login", 2)
-
-        # login есть у всех, logout только у bob -> alice и carol
-        assert logged_in_not_out(path) == ["alice", "carol"]
-
-    # пустой файл
-    with tempfile.TemporaryDirectory() as tmp:
-        path = os.path.join(tmp, "empty.log")
-        open(path, "w", encoding="utf-8").close()
-
-        assert user_line_counts(path) == {}
-        assert all_actions(path) == set()
-        assert actions_by_user(path) == {}
-        assert top_user_action(path) == (None, None, 0)
-        assert logged_in_not_out(path) == []
-
-    print("p8_task6 (advanced): все assert-тесты пройдены.")
-
-
-
-
-# p8_task2.py — Домашняя работа 8, продвинутый уровень.
 # Задача 2. Дедупликация событий с приоритетом.
-#
+# ============================================================
 # События — список кортежей (event_id, priority, payload).
 # Одинаковые event_id считаются дубликатами; нужно оставить
 # одно событие на id — с максимальным приоритетом
@@ -151,45 +101,8 @@ def payload_id_counts(events: list[tuple[int, int, str]]) -> dict[str, int]:
 
 
 # ============================================================
-# Assert-тесты
-# ============================================================
-
-if __name__ == "__main__":
-    EVENTS = [
-        (1, 5, "a"),
-        (2, 3, "b"),
-        (1, 7, "a"),
-        (3, 7, "c"),
-        (2, 3, "b"),
-        (1, 2, "a"),
-    ]
-
-    assert all_ids(EVENTS) == {1, 2, 3}
-    assert all_ids([]) == set()
-
-    assert best_priority(EVENTS) == {1: 7, 2: 3, 3: 7}
-    assert best_priority([]) == {}
-
-    assert unique_events(EVENTS) == [(1, 7, "a"), (2, 3, "b"), (3, 7, "c")]
-    assert unique_events([]) == []
-
-    assert top_event(EVENTS) == (1, "a")
-    assert top_event([(2, 1, "x"), (1, 1, "y")]) == (1, "y")
-    assert top_event([]) == (None, None)
-
-    assert payload_id_counts(EVENTS) == {"a": 1, "b": 1, "c": 1}
-    assert payload_id_counts([(1, 1, "x"), (2, 1, "x"), (3, 1, "y")]) == {"x": 2, "y": 1}
-    assert payload_id_counts([]) == {}
-
-    print("p8_task7 (advanced): все assert-тесты пройдены.")
-
-
-
-
-
-# p8_task3.py — Домашняя работа 8, продвинутый уровень.
 # Задача 3. Ротация и слияние лог-файлов на диске.
-#
+# ============================================================
 # Есть директория с несколькими лог-файлами *.log.
 # Нужно их прочитать, объединить, отфильтровать и записать сводку.
 #
@@ -236,9 +149,185 @@ def line_counts_by_file(dir_path: str) -> dict[str, int]:
 
 
 # ============================================================
+# Задача 4. Валидатор пакетов зависимостей.
+# ============================================================
+# Пакеты описаны словарём {пакет: множество зависимостей}.
+# Зависимости — имена других пакетов.
+#
+# Подзадачи:
+#   9.1. Вернуть множество пакетов, от которых никто не зависит
+#        (листья: нет входящих рёбер).
+#   9.2. Вернуть множество пакетов, у которых нет зависимостей
+#        (корни: пустое множество зависимостей).
+#   9.3. Вернуть True, если есть цикл зависимостей
+#        (простой DFS с while и множеством visited/stack).
+#   9.4. Вернуть список пакетов в порядке топологической сортировки
+#        (Kahn: while + словарь входящих степеней + множество готовых).
+#        Если есть цикл — вернуть пустой список.
+#   9.5. Вернуть словарь {пакет: число транзитивных зависимостей}
+#        (все достижимые пакеты, без самого пакета).
+
+
+def leaf_packages(graph: dict[str, set[str]]) -> set[str]:
+    """Пакеты, от которых никто не зависит."""
+    # TODO: реализовать
+    pass
+
+
+def root_packages(graph: dict[str, set[str]]) -> set[str]:
+    """Пакеты без зависимостей."""
+    # TODO: реализовать
+    pass
+
+
+def has_cycle(graph: dict[str, set[str]]) -> bool:
+    """True, если есть цикл зависимостей."""
+    # TODO: реализовать
+    pass
+
+
+def topo_order(graph: dict[str, set[str]]) -> list[str]:
+    """Топологический порядок или [] при цикле."""
+    # TODO: реализовать
+    pass
+
+
+def transitive_counts(graph: dict[str, set[str]]) -> dict[str, int]:
+    """{пакет: число всех достижимых зависимостей}."""
+    # TODO: реализовать
+    pass
+
+
+# ============================================================
+# Задача 5. Скользящее окно по логу сессий с кортежами.
+# ============================================================
+# Сессии — список кортежей (user, start, end), start/end — int.
+# Гарантируется, что start <= end, но интервалы могут пересекаться.
+#
+# Подзадачи:
+#   10.1. Вернуть кортеж (min_start, max_end) — общий диапазон времени.
+#   10.2. Вернуть список кортежей (user, start, end) в порядке start,
+#         при равенстве — по user (сортировка стабильна).
+#   10.3. Вернуть максимальное число одновременно активных сессий
+#         (через события +1/-1 и while по отсортированным событиям).
+#   10.4. Вернуть множество пользователей, у которых был хотя бы
+#         один интервал, полностью содержащийся в другом
+#         (через двойной while).
+#   10.5. Вернуть словарь {user: суммарное время, покрытое
+#         объединением его сессий} (учёт пересечений, через while).
+
+
+def time_span(sessions: list[tuple[str, int, int]]) -> tuple[int | None, int | None]:
+    """Общий диапазон времени."""
+    # TODO: реализовать
+    pass
+
+
+def sorted_sessions(sessions: list[tuple[str, int, int]]) -> list[tuple[str, int, int]]:
+    """Сортировка по (start, user)."""
+    # TODO: реализовать
+    pass
+
+
+def max_concurrent(sessions: list[tuple[str, int, int]]) -> int:
+    """Максимальное число одновременно активных сессий."""
+    # TODO: реализовать
+    pass
+
+
+def contained_users(sessions: list[tuple[str, int, int]]) -> set[str]:
+    """Пользователи с интервалом, вложенным в другой интервал."""
+    # TODO: реализовать
+    pass
+
+
+def merged_duration_by_user(sessions: list[tuple[str, int, int]]) -> dict[str, int]:
+    """{user: длина объединения его интервалов}."""
+    # TODO: реализовать
+    pass
+
+
+# ============================================================
 # Assert-тесты
 # ============================================================
 
+# ---------- Задача 1 ----------
+if __name__ == "__main__":
+    import os
+    import tempfile
+
+    with tempfile.TemporaryDirectory() as tmp:
+        path = os.path.join(tmp, "app.log")
+        with open(path, "w", encoding="utf-8") as f:
+            f.write("10:00 alice login\n")
+            f.write("10:01 bob login\n")
+            f.write("10:02 alice upload\n")
+            f.write("10:03 alice login\n")
+            f.write("10:04 carol login\n")
+            f.write("10:05 bob logout\n")
+            f.write("10:06 carol upload\n")
+
+        assert user_line_counts(path) == {"alice": 3, "bob": 2, "carol": 2}
+
+        assert all_actions(path) == {"login", "upload", "logout"}
+
+        assert actions_by_user(path) == {
+            "alice": {"login", "upload"},
+            "bob": {"login", "logout"},
+            "carol": {"login", "upload"},
+        }
+
+        assert top_user_action(path) == ("alice", "login", 2)
+
+        # login есть у всех, logout только у bob -> alice и carol
+        assert logged_in_not_out(path) == ["alice", "carol"]
+
+    # пустой файл
+    with tempfile.TemporaryDirectory() as tmp:
+        path = os.path.join(tmp, "empty.log")
+        open(path, "w", encoding="utf-8").close()
+
+        assert user_line_counts(path) == {}
+        assert all_actions(path) == set()
+        assert actions_by_user(path) == {}
+        assert top_user_action(path) == (None, None, 0)
+        assert logged_in_not_out(path) == []
+
+    print("p8_task6 (advanced): все assert-тесты пройдены.")
+
+
+# ---------- Задача 2 ----------
+if __name__ == "__main__":
+    EVENTS = [
+        (1, 5, "a"),
+        (2, 3, "b"),
+        (1, 7, "a"),
+        (3, 7, "c"),
+        (2, 3, "b"),
+        (1, 2, "a"),
+    ]
+
+    assert all_ids(EVENTS) == {1, 2, 3}
+    assert all_ids([]) == set()
+
+    assert best_priority(EVENTS) == {1: 7, 2: 3, 3: 7}
+    assert best_priority([]) == {}
+
+    assert unique_events(EVENTS) == [(1, 7, "a"), (2, 3, "b"), (3, 7, "c")]
+    assert unique_events([]) == []
+
+    assert top_event(EVENTS) == (1, "a")
+    assert top_event([(2, 1, "x"), (1, 1, "y")]) == (1, "y")
+    assert top_event([]) == (None, None)
+
+    assert payload_id_counts(EVENTS) == {"a": 1, "b": 1, "c": 1}
+    assert payload_id_counts([(1, 1, "x"), (2, 1, "x"), (3, 1, "y")]) == {"x": 2, "y": 1}
+    assert payload_id_counts([]) == {}
+
+    print("p8_task7 (advanced): все assert-тесты пройдены.")
+
+
+# ---------- Задача 3 ----------
 if __name__ == "__main__":
     import os
     import tempfile
@@ -292,64 +381,7 @@ if __name__ == "__main__":
     print("p8_task8 (advanced): все assert-тесты пройдены.")
 
 
-
-
-
-
-# p8_task4.py — Домашняя работа 4, продвинутый уровень.
-# Задача 4. Валидатор пакетов зависимостей.
-#
-# Пакеты описаны словарём {пакет: множество зависимостей}.
-# Зависимости — имена других пакетов.
-#
-# Подзадачи:
-#   9.1. Вернуть множество пакетов, от которых никто не зависит
-#        (листья: нет входящих рёбер).
-#   9.2. Вернуть множество пакетов, у которых нет зависимостей
-#        (корни: пустое множество зависимостей).
-#   9.3. Вернуть True, если есть цикл зависимостей
-#        (простой DFS с while и множеством visited/stack).
-#   9.4. Вернуть список пакетов в порядке топологической сортировки
-#        (Kahn: while + словарь входящих степеней + множество готовых).
-#        Если есть цикл — вернуть пустой список.
-#   9.5. Вернуть словарь {пакет: число транзитивных зависимостей}
-#        (все достижимые пакеты, без самого пакета).
-
-
-def leaf_packages(graph: dict[str, set[str]]) -> set[str]:
-    """Пакеты, от которых никто не зависит."""
-    # TODO: реализовать
-    pass
-
-
-def root_packages(graph: dict[str, set[str]]) -> set[str]:
-    """Пакеты без зависимостей."""
-    # TODO: реализовать
-    pass
-
-
-def has_cycle(graph: dict[str, set[str]]) -> bool:
-    """True, если есть цикл зависимостей."""
-    # TODO: реализовать
-    pass
-
-
-def topo_order(graph: dict[str, set[str]]) -> list[str]:
-    """Топологический порядок или [] при цикле."""
-    # TODO: реализовать
-    pass
-
-
-def transitive_counts(graph: dict[str, set[str]]) -> dict[str, int]:
-    """{пакет: число всех достижимых зависимостей}."""
-    # TODO: реализовать
-    pass
-
-
-# ============================================================
-# Assert-тесты
-# ============================================================
-
+# ---------- Задача 4 ----------
 if __name__ == "__main__":
     G = {
         "app": {"lib", "utils"},
@@ -380,62 +412,7 @@ if __name__ == "__main__":
     print("p8_task9 (advanced): все assert-тесты пройдены.")
 
 
-
-
-
-# p8_task5.py — Домашняя работа 8, продвинутый уровень.
-# Задача 5. Скользящее окно по логу сессий с кортежами.
-#
-# Сессии — список кортежей (user, start, end), start/end — int.
-# Гарантируется, что start <= end, но интервалы могут пересекаться.
-#
-# Подзадачи:
-#   10.1. Вернуть кортеж (min_start, max_end) — общий диапазон времени.
-#   10.2. Вернуть список кортежей (user, start, end) в порядке start,
-#         при равенстве — по user (сортировка стабильна).
-#   10.3. Вернуть максимальное число одновременно активных сессий
-#         (через события +1/-1 и while по отсортированным событиям).
-#   10.4. Вернуть множество пользователей, у которых был хотя бы
-#         один интервал, полностью содержащийся в другом
-#         (через двойной while).
-#   10.5. Вернуть словарь {user: суммарное время, покрытое
-#         объединением его сессий} (учёт пересечений, через while).
-
-
-def time_span(sessions: list[tuple[str, int, int]]) -> tuple[int | None, int | None]:
-    """Общий диапазон времени."""
-    # TODO: реализовать
-    pass
-
-
-def sorted_sessions(sessions: list[tuple[str, int, int]]) -> list[tuple[str, int, int]]:
-    """Сортировка по (start, user)."""
-    # TODO: реализовать
-    pass
-
-
-def max_concurrent(sessions: list[tuple[str, int, int]]) -> int:
-    """Максимальное число одновременно активных сессий."""
-    # TODO: реализовать
-    pass
-
-
-def contained_users(sessions: list[tuple[str, int, int]]) -> set[str]:
-    """Пользователи с интервалом, вложенным в другой интервал."""
-    # TODO: реализовать
-    pass
-
-
-def merged_duration_by_user(sessions: list[tuple[str, int, int]]) -> dict[str, int]:
-    """{user: длина объединения его интервалов}."""
-    # TODO: реализовать
-    pass
-
-
-# ============================================================
-# Assert-тесты
-# ============================================================
-
+# ---------- Задача 5 ----------
 if __name__ == "__main__":
     S = [
         ("alice", 0, 10),
