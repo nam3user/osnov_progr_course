@@ -1,0 +1,265 @@
+"""
+Задача 1 (advanced). Анализ температурных рядов.
+
+Дан список температур temps.
+
+1.1. Верните список температур без выбросов:
+     только значения в диапазоне [-50, 50] включительно.
+1.2. Верните список "нормализованных" значений:
+     каждое значение минус среднее по исходному списку.
+1.3. Верните список индексов, где температура отрицательная.
+1.4. Верните dict: {индекс: температура} только для
+     отрицательных температур.
+1.5. Верните список температур, отсортированных по abs.
+"""
+
+
+def filter_outliers(temps):
+    # TODO
+    pass
+
+
+def normalized(temps):
+    # TODO
+    pass
+
+
+def negative_indices(temps):
+    # TODO
+    pass
+
+
+def negative_dict(temps):
+    # TODO
+    pass
+
+
+def sorted_by_abs(temps):
+    # TODO
+    pass
+
+
+if __name__ == "__main__":
+    temps = [3, -5, 120, -15, 7, -60, 4, 0]
+    assert filter_outliers(temps) == [3, -5, -15, 7, 4, 0]
+    avg = sum(temps) / len(temps)
+    assert normalized(temps) == [t - avg for t in temps]
+    assert negative_indices(temps) == [1, 3, 5]
+    assert negative_dict(temps) == {1: -5, 3: -15, 5: -60}
+    assert sorted_by_abs(temps) == [0, 3, 4, -5, 7, -15, -60, 120]
+    print("task1 (advanced): все тесты пройдены.")
+
+
+"""
+Задача 2 (advanced). Снапшоты состояния счётчика.
+
+Счётчик меняется по шагам. Дан список изменений deltas.
+Начальное значение — start.
+
+2.1. Верните список снапшотов состояния после каждого шага
+     (включая начальное значение).
+2.2. Верните список только положительных снапшотов.
+2.3. Верните список пар (шаг, значение) для снапшотов,
+     где значение изменилось относительно предыдущего.
+2.4. Верните множество уникальных значений снапшотов.
+2.5. Верните кортеж (max, min) значений снапшотов.
+"""
+
+
+def snapshots(start, deltas):
+    # TODO
+    pass
+
+
+def positive_snapshots(start, deltas):
+    # TODO
+    pass
+
+
+def changes(start, deltas):
+    # TODO
+    pass
+
+
+def unique_values(start, deltas):
+    # TODO
+    pass
+
+
+def min_max(start, deltas):
+    # TODO
+    pass
+
+
+if __name__ == "__main__":
+    assert snapshots(0, [1, 2, -1, 3]) == [0, 1, 3, 2, 5]
+    assert positive_snapshots(0, [1, 2, -1, 3]) == [1, 3, 2, 5]
+    assert changes(0, [1, 2, -1, 3]) == [(1, 1), (2, 3), (3, 2), (4, 5)]
+    assert unique_values(0, [1, 2, -1, 3]) == {0, 1, 2, 3, 5}
+    assert min_max(0, [1, 2, -1, 3]) == (5, 0)
+    print("task2 (advanced): все тесты пройдены.")
+
+
+
+"""
+Задача 3 (advanced). Обработка логов с уровнями.
+
+Лог — список строк "LEVEL:message".
+
+3.1. Верните dict: {уровень: количество записей}.
+3.2. Верните список сообщений уровня "ERROR".
+3.3. Верните список уровней, отсортированных по
+     убыванию частоты (key=lambda).
+3.4. Верните True, если есть и "ERROR", и "WARN".
+3.5. Верните список сообщений длиной > 4 в верхнем регистре.
+"""
+
+
+def level_counts(logs):
+    # TODO
+    pass
+
+
+def error_messages(logs):
+    # TODO
+    pass
+
+
+def levels_by_frequency(logs):
+    # TODO
+    pass
+
+
+def has_error_and_warn(logs):
+    # TODO
+    pass
+
+
+def long_messages_upper(logs):
+    # TODO
+    pass
+
+
+if __name__ == "__main__":
+    logs = ["INFO:start", "WARN:slow", "ERROR:fail", "INFO:done", "ERROR:crash"]
+    assert level_counts(logs) == {"INFO": 2, "WARN": 1, "ERROR": 2}
+    assert error_messages(logs) == ["fail", "crash"]
+    assert levels_by_frequency(logs) == ["INFO", "ERROR", "WARN"]
+    assert has_error_and_warn(logs) is True
+    assert long_messages_upper(logs) == ["START", "CRASH"]
+    print("task3 (advanced): все тесты пройдены.")
+
+
+
+"""
+Задача 4 (advanced). Корзина с категориями.
+
+Корзина — список кортежей (название, цена, количество).
+
+4.1. Верните список названий товаров.
+4.2. Верните общую стоимость корзины (цена * количество).
+4.3. Верните список товаров дороже 100 (по цене за штуку).
+4.4. Верните список кортежей (название, стоимость позиции),
+     отсортированных по стоимости по убыванию.
+4.5. Верните dict: {название: стоимость позиции}.
+"""
+
+
+def names(cart):
+    # TODO
+    pass
+
+
+def total(cart):
+    # TODO
+    pass
+
+
+def expensive(cart):
+    # TODO
+    pass
+
+
+def sorted_by_position_cost(cart):
+    # TODO
+    pass
+
+
+def position_costs(cart):
+    # TODO
+    pass
+
+
+if __name__ == "__main__":
+    cart = [("apple", 50, 2), ("laptop", 1000, 1), ("pen", 10, 5)]
+    assert names(cart) == ["apple", "laptop", "pen"]
+    assert total(cart) == 50 * 2 + 1000 * 1 + 10 * 5
+    assert expensive(cart) == [("laptop", 1000, 1)]
+    assert sorted_by_position_cost(cart) == [
+        ("laptop", 1000),
+        ("apple", 100),
+        ("pen", 50),
+    ]
+    assert position_costs(cart) == {
+        "apple": 100,
+        "laptop": 1000,
+        "pen": 50,
+    }
+    print("task4 (advanced): все тесты пройдены.")
+
+
+
+
+"""
+Задача 5 (advanced). Таблица оценок: аналитика по студентам.
+
+Таблица — список списков: строки — студенты, столбцы — оценки.
+Имена студентов — отдельный список names той же длины.
+
+5.1. Верните плоский список всех оценок.
+5.2. Верните список средних оценок по студентам.
+5.3. Верните список имён студентов со средним >= 4.5.
+5.4. Верните dict: {имя: средняя оценка}.
+5.5. Верните список имён студентов, отсортированных
+     по средней оценке по убыванию.
+"""
+
+
+def flat(grades):
+    # TODO
+    pass
+
+
+def averages(grades):
+    # TODO
+    pass
+
+
+def top_students(names, grades):
+    # TODO
+    pass
+
+
+def name_to_average(names, grades):
+    # TODO
+    pass
+
+
+def sorted_names(names, grades):
+    # TODO
+    pass
+
+
+if __name__ == "__main__":
+    names = ["Ann", "Bob", "Cara"]
+    grades = [[5, 5, 4], [3, 3, 4], [5, 5, 5]]
+    assert flat(grades) == [5, 5, 4, 3, 3, 4, 5, 5, 5]
+    assert averages(grades) == [14 / 3, 10 / 3, 5.0]
+    assert top_students(names, grades) == ["Cara"]
+    assert name_to_average(names, grades) == {
+        "Ann": 14 / 3,
+        "Bob": 10 / 3,
+        "Cara": 5.0,
+    }
+    assert sorted_names(names, grades) == ["Cara", "Ann", "Bob"]
+    print("task5 (advanced): все тесты пройдены.")
