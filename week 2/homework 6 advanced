@@ -1,5 +1,6 @@
-# task1.py — Домашняя работа 6, продвинутый уровень.
-# Задача 1. Валидатор учётных записей.
+# Домашняя работа 6, продвинутый уровень.
+
+import re
 
 
 # ============================================================
@@ -22,8 +23,6 @@
 #   1.5. Вернуть первую ошибку в порядке:
 #        "empty login", "short login", "long login", "space in login",
 #        "bad email", "too young", "too old", "ok".
-
-import re
 
 
 def hw_1_1_login_ok(login: str) -> bool:
@@ -54,39 +53,6 @@ def hw_1_5_first_error(login: str, email: str, age: int) -> str:
     """Вернуть текст первой ошибки или 'ok'."""
     # TODO: реализовать
     pass
-
-
-# ============================================================
-# Assert-тесты
-# ============================================================
-
-if __name__ == "__main__":
-    assert hw_1_1_login_ok("ira") is True
-    assert hw_1_1_login_ok("ab") is False
-    assert hw_1_1_login_ok("a b c") is False
-    assert hw_1_1_login_ok("a" * 21) is False
-    assert hw_1_2_email_ok("a@b.ru") is True
-    assert hw_1_2_email_ok("a@b") is False
-    assert hw_1_2_email_ok("a@b.russia") is False
-    assert hw_1_3_age_ok(18) is True
-    assert hw_1_3_age_ok(121) is False
-    assert hw_1_4_all_ok("ira", "a@b.ru", 20) is True
-    assert hw_1_4_all_ok("ira", "a@b", 20) is False
-    assert hw_1_5_first_error("", "a@b.ru", 20) == "empty login"
-    assert hw_1_5_first_error("ab", "a@b.ru", 20) == "short login"
-    assert hw_1_5_first_error("a" * 21, "a@b.ru", 20) == "long login"
-    assert hw_1_5_first_error("a b", "a@b.ru", 20) == "space in login"
-    assert hw_1_5_first_error("ira", "a@b", 20) == "bad email"
-    assert hw_1_5_first_error("ira", "a@b.ru", 17) == "too young"
-    assert hw_1_5_first_error("ira", "a@b.ru", 121) == "too old"
-    assert hw_1_5_first_error("ira", "a@b.ru", 20) == "ok"
-
-    print("task1 (advanced): все assert-тесты пройдены.")
-
-
-
-# task2.py — Домашняя работа 6, продвинутый уровень.
-# Задача 2. Условные премии и категории сотрудников.
 
 
 # ============================================================
@@ -154,39 +120,6 @@ def hw_2_6_any_senior(a_exp: int, a_perf: int,
 
 
 # ============================================================
-# Assert-тесты
-# ============================================================
-
-if __name__ == "__main__":
-    assert hw_2_1_category(6, 90) == "senior"
-    assert hw_2_1_category(6, 70) == "middle"
-    assert hw_2_1_category(1, 90) == "junior"
-    assert hw_2_1_category(2, 60) == "middle"
-    assert hw_2_2_bonus(6, 95) == 30
-    assert hw_2_2_bonus(6, 90) == 20
-    assert hw_2_2_bonus(3, 80) == 15
-    assert hw_2_2_bonus(3, 70) == 10
-    assert hw_2_2_bonus(1, 90) == 0
-    assert hw_2_3_valid(0, 0) is True
-    assert hw_2_3_valid(-1, 50) is False
-    assert hw_2_3_valid(3, 101) is False
-    assert hw_2_4_line(6, 95) == "senior:30"
-    assert hw_2_4_line(1, 50) == "junior:0"
-    assert hw_2_5_big_bonus(6, 95) is True
-    assert hw_2_5_big_bonus(6, 80) is True
-    assert hw_2_5_big_bonus(3, 80) is False
-    assert hw_2_6_any_senior(6, 90, 1, 50) is True
-    assert hw_2_6_any_senior(1, 50, 2, 70) is False
-
-    print("task2 (advanced): все assert-тесты пройдены.")
-
-
-
-# task3.py — Домашняя работа 6, продвинутый уровень.
-# Задача 3. Парсер логов и классификация событий.
-
-
-# ============================================================
 # Задача 3. Парсер логов и классификация событий
 # ============================================================
 # На вход приходит строка лога вида
@@ -204,8 +137,6 @@ if __name__ == "__main__":
 #        (использовать re.fullmatch по первой части).
 #   3.7. Нормализовать лог: уровень в верхнем регистре,
 #        сообщение в нижнем, склеить через '|'.
-
-import re
 
 
 def hw_3_1_date(line: str) -> str:
@@ -248,33 +179,6 @@ def hw_3_7_normalize(line: str) -> str:
     """Вернуть нормализованный лог."""
     # TODO: реализовать
     pass
-
-
-# ============================================================
-# Assert-тесты
-# ============================================================
-
-if __name__ == "__main__":
-    line = "2026-10-05 12:30:45|ERROR|disk full"
-    assert hw_3_1_date(line) == "2026-10-05 12:30:45"
-    assert hw_3_2_level(line) == "ERROR"
-    assert hw_3_3_message(line) == "disk full"
-    assert hw_3_4_well_formed(line) is True
-    assert hw_3_4_well_formed("a|b") is False
-    assert hw_3_4_well_formed("a||b") is False
-    assert hw_3_5_is_alert(line) is True
-    assert hw_3_5_is_alert("2026-10-05 12:30:45|INFO|start") is False
-    assert hw_3_6_date_ok("2026-10-05 12:30:45|ERROR|x") is True
-    assert hw_3_6_date_ok("2026/10/05 12:30:45|ERROR|x") is False
-    assert hw_3_7_normalize("2026-10-05 12:30:45|error|DISK Full") == \
-        "2026-10-05 12:30:45|ERROR|disk full"
-
-    print("task3 (advanced): все assert-тесты пройдены.")
-
-
-
-# task4.py — Домашняя работа 6, продвинутый уровень.
-# Задача 4. Анализ снапшотов метрики.
 
 
 # ============================================================
@@ -348,41 +252,6 @@ def hw_4_8_first_bad(values: list[int]) -> int | None:
 
 
 # ============================================================
-# Assert-тесты
-# ============================================================
-
-if __name__ == "__main__":
-    assert hw_4_1_pos_even(4) is True
-    assert hw_4_1_pos_even(3) is False
-    assert hw_4_2_neg_div3(-9) is True
-    assert hw_4_2_neg_div3(-4) is False
-    assert hw_4_3_is_zero(0) is True
-    assert hw_4_3_is_zero(1) is False
-    assert hw_4_4_describe(4) == "positive even"
-    assert hw_4_4_describe(3) == "positive odd"
-    assert hw_4_4_describe(-9) == "negative div3"
-    assert hw_4_4_describe(-4) == "negative not div3"
-    assert hw_4_4_describe(0) == "zero"
-    assert hw_4_5_all_positive([1, 2, 3]) is True
-    assert hw_4_5_all_positive([1, -2, 3]) is False
-    assert hw_4_6_has_zero([1, 0, 3]) is True
-    assert hw_4_6_has_zero([1, 2, 3]) is False
-    assert hw_4_7_all_valid([4, -9, 0]) is True
-    assert hw_4_7_all_valid([4, 3, 0]) is False
-    assert hw_4_8_first_bad([4, -9, 0, 5]) == 5
-    assert hw_4_8_first_bad([4, -9, 0]) is None
-
-    print("task4 (advanced): все assert-тесты пройдены.")
-
-
-
-
-
-# task5.py — Домашняя работа 6, продвинутый уровень.
-# Задача 5. Парсер и валидатор конфигурации.
-
-
-# ============================================================
 # Задача 5. Парсер и валидатор конфигурации
 # ============================================================
 # На вход приходит строка с настройками вида "k=v;k=v;...".
@@ -400,8 +269,6 @@ if __name__ == "__main__":
 #        непустое и без пробелов.
 #   5.8. Вернуть словарь {key: value} для всех пар
 #        (предполагая корректный ввод).
-
-import re
 
 
 def hw_5_1_keys(data: str) -> list[str]:
@@ -456,6 +323,101 @@ def hw_5_8_to_dict(data: str) -> dict[str, str]:
 # Assert-тесты
 # ============================================================
 
+# ---------- Задача 1 ----------
+if __name__ == "__main__":
+    assert hw_1_1_login_ok("ira") is True
+    assert hw_1_1_login_ok("ab") is False
+    assert hw_1_1_login_ok("a b c") is False
+    assert hw_1_1_login_ok("a" * 21) is False
+    assert hw_1_2_email_ok("a@b.ru") is True
+    assert hw_1_2_email_ok("a@b") is False
+    assert hw_1_2_email_ok("a@b.russia") is False
+    assert hw_1_3_age_ok(18) is True
+    assert hw_1_3_age_ok(121) is False
+    assert hw_1_4_all_ok("ira", "a@b.ru", 20) is True
+    assert hw_1_4_all_ok("ira", "a@b", 20) is False
+    assert hw_1_5_first_error("", "a@b.ru", 20) == "empty login"
+    assert hw_1_5_first_error("ab", "a@b.ru", 20) == "short login"
+    assert hw_1_5_first_error("a" * 21, "a@b.ru", 20) == "long login"
+    assert hw_1_5_first_error("a b", "a@b.ru", 20) == "space in login"
+    assert hw_1_5_first_error("ira", "a@b", 20) == "bad email"
+    assert hw_1_5_first_error("ira", "a@b.ru", 17) == "too young"
+    assert hw_1_5_first_error("ira", "a@b.ru", 121) == "too old"
+    assert hw_1_5_first_error("ira", "a@b.ru", 20) == "ok"
+
+    print("task1 (advanced): все assert-тесты пройдены.")
+
+
+# ---------- Задача 2 ----------
+if __name__ == "__main__":
+    assert hw_2_1_category(6, 90) == "senior"
+    assert hw_2_1_category(6, 70) == "middle"
+    assert hw_2_1_category(1, 90) == "junior"
+    assert hw_2_1_category(2, 60) == "middle"
+    assert hw_2_2_bonus(6, 95) == 30
+    assert hw_2_2_bonus(6, 90) == 20
+    assert hw_2_2_bonus(3, 80) == 15
+    assert hw_2_2_bonus(3, 70) == 10
+    assert hw_2_2_bonus(1, 90) == 0
+    assert hw_2_3_valid(0, 0) is True
+    assert hw_2_3_valid(-1, 50) is False
+    assert hw_2_3_valid(3, 101) is False
+    assert hw_2_4_line(6, 95) == "senior:30"
+    assert hw_2_4_line(1, 50) == "junior:0"
+    assert hw_2_5_big_bonus(6, 95) is True
+    assert hw_2_5_big_bonus(6, 80) is True
+    assert hw_2_5_big_bonus(3, 80) is False
+    assert hw_2_6_any_senior(6, 90, 1, 50) is True
+    assert hw_2_6_any_senior(1, 50, 2, 70) is False
+
+    print("task2 (advanced): все assert-тесты пройдены.")
+
+
+# ---------- Задача 3 ----------
+if __name__ == "__main__":
+    line = "2026-10-05 12:30:45|ERROR|disk full"
+    assert hw_3_1_date(line) == "2026-10-05 12:30:45"
+    assert hw_3_2_level(line) == "ERROR"
+    assert hw_3_3_message(line) == "disk full"
+    assert hw_3_4_well_formed(line) is True
+    assert hw_3_4_well_formed("a|b") is False
+    assert hw_3_4_well_formed("a||b") is False
+    assert hw_3_5_is_alert(line) is True
+    assert hw_3_5_is_alert("2026-10-05 12:30:45|INFO|start") is False
+    assert hw_3_6_date_ok("2026-10-05 12:30:45|ERROR|x") is True
+    assert hw_3_6_date_ok("2026/10/05 12:30:45|ERROR|x") is False
+    assert hw_3_7_normalize("2026-10-05 12:30:45|error|DISK Full") == \
+        "2026-10-05 12:30:45|ERROR|disk full"
+
+    print("task3 (advanced): все assert-тесты пройдены.")
+
+
+# ---------- Задача 4 ----------
+if __name__ == "__main__":
+    assert hw_4_1_pos_even(4) is True
+    assert hw_4_1_pos_even(3) is False
+    assert hw_4_2_neg_div3(-9) is True
+    assert hw_4_2_neg_div3(-4) is False
+    assert hw_4_3_is_zero(0) is True
+    assert hw_4_3_is_zero(1) is False
+    assert hw_4_4_describe(4) == "positive even"
+    assert hw_4_4_describe(3) == "positive odd"
+    assert hw_4_4_describe(-9) == "negative div3"
+    assert hw_4_4_describe(-4) == "negative not div3"
+    assert hw_4_4_describe(0) == "zero"
+    assert hw_4_5_all_positive([1, 2, 3]) is True
+    assert hw_4_5_all_positive([1, -2, 3]) is False
+    assert hw_4_6_has_zero([1, 0, 3]) is True
+    assert hw_4_6_has_zero([1, 2, 3]) is False
+    assert hw_4_7_all_valid([4, -9, 0]) is True
+    assert hw_4_7_all_valid([4, 3, 0]) is False
+    assert hw_4_8_first_bad([4, -9, 0, 5]) == 5
+    assert hw_4_8_first_bad([4, -9, 0]) is None
+
+    print("task4 (advanced): все assert-тесты пройдены.")
+
+
+# ---------- Задача 5 ----------
 if __name__ == "__main__":
     data = "host=localhost;port=8080;debug=true"
     assert hw_5_1_keys(data) == ["host", "port", "debug"]
