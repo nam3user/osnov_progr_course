@@ -15,28 +15,26 @@
 
 
 def filter_outliers(temps):
-    # TODO
-    pass
+    return [t for t in temps if -50 <= t <= 50]
 
 
 def normalized(temps):
-    # TODO
-    pass
+    if not temps:
+        return []
+    mean = sum(temps) / len(temps)
+    return [t - mean for t in temps]
 
 
 def negative_indices(temps):
-    # TODO
-    pass
+    return [i for i, t in enumerate(temps) if t < 0]
 
 
 def negative_dict(temps):
-    # TODO
-    pass
+    return {i: t for i, t in enumerate(temps) if t < 0}
 
 
 def sorted_by_abs(temps):
-    # TODO
-    pass
+    return sorted(temps, key=abs)
 
 
 """
@@ -56,28 +54,34 @@ def sorted_by_abs(temps):
 
 
 def snapshots(start, deltas):
-    # TODO
-    pass
+    result = [start]
+    current = start
+    for d in deltas:
+        current += d
+        result.append(current)
+    return result
 
 
 def positive_snapshots(start, deltas):
-    # TODO
-    pass
+    return [s for s in snapshots(start, deltas) if s > 0]
 
 
 def changes(start, deltas):
-    # TODO
-    pass
+    snaps = snapshots(start, deltas)
+    return [
+        (step, snaps[step])
+        for step in range(1, len(snaps))
+        if snaps[step] != snaps[step - 1]
+    ]
 
 
 def unique_values(start, deltas):
-    # TODO
-    pass
+    return set(snapshots(start, deltas))
 
 
 def min_max(start, deltas):
-    # TODO
-    pass
+    snaps = snapshots(start, deltas)
+    return (max(snaps), min(snaps))
 
 
 """
@@ -94,30 +98,38 @@ def min_max(start, deltas):
 """
 
 
+def _parse(logs):
+    """Разобрать 'LEVEL:message' в список пар (уровень, сообщение)."""
+    result = []
+    for line in logs:
+        level, message = line.split(":", 1)
+        result.append((level, message))
+    return result
+
+
 def level_counts(logs):
-    # TODO
-    pass
+    counts = {}
+    for level, _ in _parse(logs):
+        counts[level] = counts.get(level, 0) + 1
+    return counts
 
 
 def error_messages(logs):
-    # TODO
-    pass
+    return [msg for level, msg in _parse(logs) if level == "ERROR"]
 
 
 def levels_by_frequency(logs):
-    # TODO
-    pass
+    counts = level_counts(logs)
+    return sorted(counts, key=lambda lvl: -counts[lvl])
 
 
 def has_error_and_warn(logs):
-    # TODO
-    pass
+    levels = {level for level, _ in _parse(logs)}
+    return "ERROR" in levels and "WARN" in levels
 
 
 def long_messages_upper(logs):
-    # TODO
-    pass
-
+    return [msg.upper() for _, msg in _parse(logs) if len(msg) > 4]
 
 """
 Задача 4 (advanced). Корзина с категориями.
@@ -134,28 +146,24 @@ def long_messages_upper(logs):
 
 
 def names(cart):
-    # TODO
-    pass
+    return [name for name, price, qty in cart]
 
 
 def total(cart):
-    # TODO
-    pass
+    return sum(price * qty for name, price, qty in cart)
 
 
 def expensive(cart):
-    # TODO
-    pass
+    return [name for name, price, qty in cart if price > 100]
 
 
 def sorted_by_position_cost(cart):
-    # TODO
-    pass
+    costs = [(name, price * qty) for name, price, qty in cart]
+    return sorted(costs, key=lambda pair: pair[1], reverse=True)
 
 
 def position_costs(cart):
-    # TODO
-    pass
+    return {name: price * qty for name, price, qty in cart}
 
 
 """
@@ -174,28 +182,26 @@ def position_costs(cart):
 
 
 def flat(grades):
-    # TODO
-    pass
+    return [g for row in grades for g in row]
 
 
 def averages(grades):
-    # TODO
-    pass
+    return [sum(row) / len(row) if row else 0 for row in grades]
 
 
 def top_students(names, grades):
-    # TODO
-    pass
+    avgs = averages(grades)
+    return [name for name, avg in zip(names, avgs) if avg >= 4.5]
 
 
 def name_to_average(names, grades):
-    # TODO
-    pass
+    return dict(zip(names, averages(grades)))
 
 
 def sorted_names(names, grades):
-    # TODO
-    pass
+    avgs = averages(grades)
+    pairs = sorted(zip(names, avgs), key=lambda p: p[1], reverse=True)
+    return [name for name, avg in pairs]
 
 
 # ============================================================
