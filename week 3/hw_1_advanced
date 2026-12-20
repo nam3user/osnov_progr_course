@@ -26,34 +26,56 @@
 #        stop_words); при равенстве частот — лексикографически меньшее.
 
 
+from collections import Counter
+
+PUNCT = ".,!?:;"
+
+
 def hw_1_1_tokenize(text: str) -> list[str]:
     """Разбить текст на слова в нижнем регистре без знаков .,!?:; по краям."""
-    # TODO: реализовать
-    pass
+    tokens = (word.strip(PUNCT) for word in text.lower().split())
+    return [t for t in tokens if t]
 
 
 def hw_1_2_word_freq(text: str, stop_words: set[str] | None = None) -> dict[str, int]:
     """Вернуть словарь частот слов без учёта stop_words."""
-    # TODO: реализовать
-    pass
+    stop_words = stop_words or set()
+    return dict(Counter(t for t in hw_1_1_tokenize(text) if t not in stop_words))
 
 
 def hw_1_3_inverted_index(docs: list[str]) -> dict[str, list[int]]:
     """Построить инвертированный индекс {слово: отсортированные id документов}."""
-    # TODO: реализовать
-    pass
+    index: dict[str, list[int]] = {}
+    for doc_id, doc in enumerate(docs):
+        for word in set(hw_1_1_tokenize(doc)):
+            index.setdefault(word, []).append(doc_id)
+    # doc_id растёт в порядке обхода, поэтому списки уже отсортированы
+    return index
 
 
 def hw_1_4_search_all(index: dict[str, list[int]], query: str) -> list[int]:
     """Вернуть отсортированный список id документов, где есть все слова query."""
-    # TODO: реализовать
-    pass
+    words = set(hw_1_1_tokenize(query))
+    if not words:
+        return []
+    result = None
+    for word in words:
+        ids = set(index.get(word, []))
+        result = ids if result is None else result & ids
+        if not result:
+            return []
+    return sorted(result)
 
 
 def hw_1_5_most_frequent_word(docs: list[str], stop_words: set[str] | None = None) -> str:
     """Вернуть самое частое слово коллекции (при ничьей — минимальное по алфавиту)."""
-    # TODO: реализовать
-    pass
+    stop_words = stop_words or set()
+    counts = Counter(
+        t for doc in docs for t in hw_1_1_tokenize(doc) if t not in stop_words
+    )
+    if not counts:
+        return ""
+    return min(counts, key=lambda w: (-counts[w], w))
 
 # task2.py — Домашняя работа 9, продвинутый уровень.
 # Задача 2. Конвейер расчёта выплат сотрудникам (функции, *args, **kwargs).
