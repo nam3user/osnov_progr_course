@@ -109,14 +109,14 @@ def hw_1_5_most_frequent_word(docs: list[str], stop_words: set[str] | None = Non
 
 def hw_2_1_base_pay(hours: float, rate: float, overtime_mult: float = 1.5) -> float:
     """Посчитать базовую оплату с учётом сверхурочных (> 40 ч)."""
-    # TODO: реализовать
-    pass
+    regular = min(hours, 40) * rate
+    overtime = max(hours - 40, 0) * rate * overtime_mult
+    return float(regular + overtime)
 
 
 def hw_2_2_with_bonuses(base: float, *bonuses: float) -> float:
     """Прибавить к base все положительные премии из *bonuses."""
-    # TODO: реализовать
-    pass
+    return base + sum(bonus for bonus in bonuses if bonus > 0)
 
 
 def hw_2_3_apply_tax_and_allowances(
@@ -125,8 +125,7 @@ def hw_2_3_apply_tax_and_allowances(
     **allowances: float,
 ) -> float:
     """Посчитать round(gross * (1 - tax) + sum(allowances.values()), 2)."""
-    # TODO: реализовать
-    pass
+    return round(gross * (1 - tax) + sum(allowances.values()), 2)
 
 
 def hw_2_4_employee_payout(
@@ -137,8 +136,9 @@ def hw_2_4_employee_payout(
     **allowances: float,
 ) -> float:
     """Полный расчёт выплаты одного сотрудника."""
-    # TODO: реализовать
-    pass
+    base = hw_2_1_base_pay(hours, rate)
+    gross = hw_2_2_with_bonuses(base, *bonuses)
+    return hw_2_3_apply_tax_and_allowances(gross, tax, **allowances)
 
 
 def hw_2_5_payroll_summary(records: list[dict]) -> dict[str, float]:
@@ -147,9 +147,14 @@ def hw_2_5_payroll_summary(records: list[dict]) -> dict[str, float]:
     Формат элемента records:
     {"name": str, "hours": float, "rate": float, "bonuses": list[float], "meal": float}
     """
-    # TODO: реализовать
-    pass
+    return {
+        r["name"]: hw_2_4_employee_payout(
+            r["hours"], r["rate"], *r["bonuses"], meal=r["meal"]
+        )
+        for r in records
+    }
 
+    
 # task3.py — Домашняя работа 9, продвинутый уровень.
 # Задача 3. Валидатор и парсер банковских транзакций (try/except, raise).
 # ============================================================
@@ -181,32 +186,77 @@ def hw_2_5_payroll_summary(records: list[dict]) -> dict[str, float]:
 
 def hw_3_1_parse_tx(line: str) -> dict:
     """Распарсить и провалидировать строку транзакции или выбросить ValueError."""
-    # TODO: реализовать
-    pass
+    parts = line.split(";")
+    if len(parts) != 4:
+        raise ValueError("bad format")
+    raw_id, user, tx_type, raw_amount = parts
+
+    try:
+        tx_id = int(raw_id)
+    except ValueError:
+        raise ValueError("bad id") from None
+    if tx_id <= 0:
+        raise ValueError("bad id")
+
+    user = user.strip()
+    if not user:
+        raise ValueError("empty user")
+
+    if tx_type not in ("DEPOSIT", "WITHDRAW"):
+        raise ValueError("bad type")
+
+    try:
+        amount = float(raw_amount)
+    except ValueError:
+        raise ValueError("bad amount") from None
+    if not amount > 0:  # так отсекается и float("nan")
+        raise ValueError("bad amount")
+
+    return {"id": tx_id, "user": user, "type": tx_type, "amount": amount}
 
 
 def hw_3_2_check_tx(line: str) -> str:
     """Вернуть 'ok' или сообщение первой ошибки ValueError."""
-    # TODO: реализовать
-    pass
+    try:
+        hw_3_1_parse_tx(line)
+    except ValueError as e:
+        return str(e)
+    return "ok"
 
 
 def hw_3_3_parse_batch(lines: list[str]) -> tuple[list[dict], list[tuple[int, str]]]:
     """Разделить пакет строк на валидные транзакции и список ошибок (idx, msg)."""
-    # TODO: реализовать
-    pass
+    valid, errors = [], []
+    for i, line in enumerate(lines):
+        try:
+            valid.append(hw_3_1_parse_tx(line))
+        except ValueError as e:
+            errors.append((i, str(e)))
+    return valid, errors
 
 
 def hw_3_4_compute_balances(txs: list[dict]) -> dict[str, float]:
     """Посчитать балансы пользователей без ограничения на овердрафт."""
-    # TODO: реализовать
-    pass
+    balances = {}
+    for tx in txs:
+        sign = 1 if tx["type"] == "DEPOSIT" else -1
+        balances[tx["user"]] = balances.get(tx["user"], 0.0) + sign * tx["amount"]
+    return balances
 
 
 def hw_3_5_apply_no_overdraft(txs: list[dict]) -> tuple[dict[str, float], list[int]]:
     """Применить транзакции без ухода в минус, вернуть (balances, declined_ids)."""
-    # TODO: реализовать
-    pass
+    balances, declined_ids = {}, []
+    for tx in txs:
+        user, amount = tx["user"], tx["amount"]
+        balance = balances.setdefault(user, 0.0)
+        if tx["type"] == "DEPOSIT":
+            balances[user] = balance + amount
+        elif amount <= balance:
+            balances[user] = balance - amount
+        else:
+            declined_ids.append(tx["id"])
+    return balances, declined_ids
 
 # task4.py — Домашняя работа 9, продвинутый уровень.
 # Задача 4. Аналитический модуль ведомости курса (math, statistics, Counter, json, random).
@@ -245,33 +295,48 @@ import statistics
 
 def hw_4_1_letter_grade(score: int) -> str:
     """Вернуть буквенную оценку A/B/C/F или выбросить ValueError."""
-    # TODO: реализовать
-    pass
+    if not 0 <= score <= 100:
+        raise ValueError("score must be in 0..100")
+    if score >= 85:
+        return "A"
+    if score >= 70:
+        return "B"
+    if score >= 50:
+        return "C"
+    return "F"
 
 
 def hw_4_2_score_stats(raw_json: str) -> dict:
     """Распарсить JSON и вернуть {'count': ..., 'mean': ..., 'median': ...}."""
-    # TODO: реализовать
-    pass
+    scores = [row["score"] for row in json.loads(raw_json)]
+    if not scores:
+        return {"count": 0, "mean": 0.0, "median": 0.0}
+    return {
+        "count": len(scores),
+        "mean": round(float(statistics.mean(scores)), 2),
+        "median": round(float(statistics.median(scores)), 2),
+    }
 
 
 def hw_4_3_grade_distribution(raw_json: str) -> dict[str, int]:
     """Вернуть словарь частот буквенных оценок."""
-    # TODO: реализовать
-    pass
+    rows = json.loads(raw_json)
+    return dict(Counter(hw_4_1_letter_grade(row["score"]) for row in rows))
 
 
 def hw_4_4_audit_sample(raw_json: str, k: int, seed: int = 42) -> list[str]:
     """Выбрать k имён студентов через random.Random(seed).sample."""
-    # TODO: реализовать
-    pass
+    names = [row["student"] for row in json.loads(raw_json)]
+    return random.Random(seed).sample(names, min(k, len(names)))
 
 
 def hw_4_5_build_report(raw_json: str) -> str:
     """Сформировать итоговую JSON-строку с ключами 'grades' и 'stats'."""
-    # TODO: реализовать
-    pass 
-
+    report = {
+        "grades": hw_4_3_grade_distribution(raw_json),
+        "stats": hw_4_2_score_stats(raw_json),
+    }
+    return json.dumps(report, sort_keys=True)
 
 # ============================================================
 # Assert-тесты
